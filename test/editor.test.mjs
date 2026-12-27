@@ -45,6 +45,11 @@ test('按图鉴顺序展示，覆盖所有家族和形态', () => {
   assert.equal(new Set(routes.map(route => route.filter(id => id < 5000).join())).size, routes.length);
   assert.deepEqual(routes.filter(r => r[0] === 3659), [[3659, 3743], [3659, 3660]]);
   const search = term => findRoutes(routes.map(r => r.map(String)), families, tables, term, numbers);
+  for (const [term, id] of [['14', '3103'], ['３３', '3373']]) {
+    assert.deepEqual(findFamilies(families, tables, term), [id]);
+    assert.deepEqual(search(term).map(row => row[0]), [id]);
+  }
+  assert.deepEqual(search('#14'), search('014'));
   assert.equal(search('#001')[0][0], '3004');
   assert.deepEqual(search('002').map(row => row[0]), ['3001', '3891']);
   assert.deepEqual(search('圣火迪莫'), search('001'));
@@ -97,6 +102,21 @@ test('搜索形态、昵称和编号，正式名称优先', () => {
   assert.deepEqual(findFamilies(families, { ...tables, variants: {3001:['白发懒人甲']} }, '白发懒人'), ['3049']);
 });
 
+test('共享昵称返回所有家族及其各条进化路线', () => {
+  const { members, routes } = displayRows(families, JSON.parse(read('editor/routes.json')));
+  const search = query => findRoutes(routes, members, tables, query).map(row => row[0]).sort();
+  assert.deepEqual(search('老头虫'), ['3376', '3496']);
+  assert.deepEqual(search('螃蟹'), ['3618', '3659', '3659', '3810']);
+  assert.deepEqual(search('汤圆'), ['3010', '3228']);
+  assert.deepEqual(search('石头人'), ['3014', '3103', '3109']);
+  assert.deepEqual(search('蘑菇'), ['3145', '3239', '3378']);
+  assert.deepEqual(search('乌龟'), ['3055', '3589']);
+  assert.deepEqual(search('蝙蝠'), ['3010', '3321']);
+  const next = apply(families, tables, [{pack:'common', id:'3001', add:['１４'], remove:[]}]);
+  assert.deepEqual(findFamilies(families, next, '14').sort(), ['3001', '3103']);
+  assert.deepEqual(findRoutes(routes, members, next, '14').map(row => row[0]).sort(), ['3001', '3103']);
+});
+
 test('草稿只更新改动的昵称，保留上游贡献，识别冲突', () => {
   const delta = [{ pack:'common', id:'3001', add:['甲乙测试'], remove:['胖猫'] }];
   const edited = apply(families, tables, delta);
@@ -104,7 +124,7 @@ test('草稿只更新改动的昵称，保留上游贡献，识别冲突', () =>
   const upstream = apply(families, tables, [{...delta[0], add:['丙丁测试'], remove:[]}]);
   assert.deepEqual(apply(families, upstream, delta).common[3001], ['丙丁测试','甲乙测试']);
   assert.deepEqual(apply(families, edited, delta), edited);
-  assert.throws(() => apply(families, tables, [{...delta[0], add:['杰尼龟']}]), /重复/);
+  assert.throws(() => apply(families, tables, [{...delta[0], pack:'variants', add:['胖猫'], remove:[]}]), /重复/);
   assert.match(report(families, delta), /喵喵.*3001.*常用昵称\n新增.*甲乙测试.*\n移除.*胖猫/);
 });
 

@@ -177,11 +177,9 @@ function makeInput(pack) {
     const name = input.value.trim();
     if (!name) return input.focus();
     for (const other of packs) {
-      for (const [id, names] of Object.entries(tables[other])) {
-        if (names.some(n => normalize(n) === normalize(name))) {
-          toast('这个昵称已收录在 ' + families[id][id] + ' · ' + labels[other]);
-          return input.select();
-        }
+      if (tables[other][selected]?.some(n => normalize(n) === normalize(name))) {
+        toast('这个昵称已收录在 ' + families[selected][selected] + ' · ' + labels[other]);
+        return input.select();
       }
     }
     if (edit(pack, [name], [])) {

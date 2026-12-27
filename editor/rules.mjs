@@ -18,12 +18,14 @@ export function validate(families, tables) {
     }
   }
 
-  const seen = new Map();
+  const seenByFamily = new Map();
   for (const pack of packs) {
     for (const [root, aliases] of Object.entries(tables[pack])) {
       const where = pack + '/' + root;
       if (!Object.hasOwn(families, root)) throw new Error('未知家族 ' + where);
       if (!Array.isArray(aliases) || !aliases.length) throw new Error('需要非空昵称数组 ' + where);
+      if (!seenByFamily.has(root)) seenByFamily.set(root, new Map());
+      const seen = seenByFamily.get(root);
       for (const alias of aliases) {
         if (!isText(alias) || [...alias].length > 80 || !normalize(alias) ||
             /[\p{Cc}\p{Cf}]/u.test(alias)) throw new Error('昵称格式有误 ' + where);

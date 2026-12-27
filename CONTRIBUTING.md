@@ -33,12 +33,12 @@
 | [variants.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/variants.json) | 谐音、常见异写 | 樟脑丸、板板龟 |
 | [pokemon.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/pokemon.json) | 宝可梦相关称呼 | 杰尼龟、君主蛇 |
 | [arknights.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/arknights.json) | 明日方舟相关称呼 | 克莱门莎 |
-| [crossover.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/crossover.json) | 其他作品相关称呼 | 欢迎补充 |
-| [controversial.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/controversial.json) | 争议性昵称，可能带有贬义或冒犯意味 | 欢迎补充 |
+| [crossover.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/crossover.json) | 其他作品相关称呼 | 猿神、原神 |
+| [controversial.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/controversial.json) | 争议性昵称，可能带有贬义或冒犯意味 | 科比、坤哥 |
 
 ## 收录规则
 
-- 每个昵称只收录一次。同一 ID 可以在多个分类中出现。一个叫法可能指向多个家族时，请先提 Issue 讨论限定词。
+- 同一昵称可以指向多个家族，请在每个适用的家族下分别添加。同一家族内每个昵称只收录一次，跨分类也要去重。
 - 昵称长度为 1 至 80 个字符。校验会统一全半角和大小写，忽略空白、下划线、连字符、中点和英文句点。正式名称由应用自身检索。
 - 个人备注、账号信息和交易记录请留在本地。
 - 新增家族或成员时，请同步补充家族对照表并在 PR 中说明核对依据。分支共享初始形态，同名的独立家族分别建组。每个成员 ID 只属于一组。

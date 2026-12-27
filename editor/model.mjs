@@ -26,6 +26,18 @@ export function formLabel(mid, name) {
   return label.replace(/的样子$|形态$/, '').replace(/^本来$/, '');
 }
 
+// Prefer short numeric nicknames over partial IDs. #NN still selects a dex number.
+function numericAliasRoots(tables, key) {
+  if (!/^\d{1,2}$/.test(key)) return;
+  const roots = new Set();
+  for (const pack of packs) {
+    for (const [id, names] of Object.entries(tables[pack])) {
+      if (names.some(name => normalize(name) === key)) roots.add(id);
+    }
+  }
+  return roots;
+}
+
 export function findRoutes(routes, families, tables, query, numbers) {
   const key = normalize(query).replace(/[()]/g, '');
   if (!key) return routes;
@@ -33,6 +45,8 @@ export function findRoutes(routes, families, tables, query, numbers) {
     const no = key.replace('#', '').padStart(3, '0');
     return routes.filter(route => numbers.get(route[0]) === no);
   }
+  const numericRoots = numericAliasRoots(tables, key);
+  if (numericRoots?.size) return routes.filter(route => numericRoots.has(route[0]));
   const matches = routes.filter(route => route.some(mid => {
     const label = families[route[0]][mid];
     const display = label.split('（')[0] + formLabel(mid, label);
@@ -46,6 +60,8 @@ export function findRoutes(routes, families, tables, query, numbers) {
 
 export function findFamilies(families, tables, query) {
   const key = normalize(query);
+  const numericRoots = numericAliasRoots(tables, key);
+  if (numericRoots?.size) return [...numericRoots];
   const names = [], aliases = [];
   for (const [id, members] of Object.entries(families)) {
     if (Object.entries(members).some(([mid, name]) => mid.includes(key) || normalize(name).includes(key))) {
