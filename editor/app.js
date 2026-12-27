@@ -1,6 +1,7 @@
 import { normalize, packs, validate } from './rules.mjs';
 import { apply, changes, displayRows, findRoutes, formLabel, labels, report, serialize } from './model.mjs?v=shared-bosses';
 import { icon } from './icons.js';
+import * as github from './github.js';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'roco-pet-aliases:edits:v1';
@@ -241,11 +242,20 @@ function download(file, text) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-function review() {
+function review(message = '') {
   const diff = $('diff');
   const issue = $('issue');
   const outputs = $('exports');
   const show = edits.length && !conflict;
+  const writer = github.account?.writable;
+  $('account').hidden = !github.endpoint;
+  $('identity').textContent = github.account
+    ? '@' + github.account.login + (writer ? ' · 可直接保存' : ' · 只读')
+    : !saved && edits.length ? '浏览器无法保存草稿，请先下载改动文件。' : '维护者可登录 GitHub 直接保存';
+  $('login').textContent = github.account ? '退出登录' : 'GitHub 登录';
+  $('login').disabled = !github.account && !saved && !!edits.length;
+  $('publish').hidden = !show || !writer;
+  issue.classList.toggle('primary', !writer);
   $('copy').hidden = issue.hidden = !show;
   $('clear').hidden = !show && !conflict;
   diff.replaceChildren();
@@ -269,6 +279,12 @@ function review() {
       const file = pack + '.json';
       outputs.append(button('下载 ' + file, 'download', () => download(file, serialize(tables[pack])), '', file));
     }
+    const pr = el('a', '', '从分支发起 PR ↗');
+    pr.href = 'https://github.com/benzoic-acid/roco-pet-aliases/compare';
+    pr.target = '_blank';
+    pr.rel = 'noopener';
+    pr.title = '先将下载的分类文件提交到你的分支，再选择该分支发起 PR';
+    outputs.append(pr);
     const body = report(families, edits);
     const link = new URL('https://github.com/benzoic-acid/roco-pet-aliases/issues/new');
     link.searchParams.set('title', '昵称更新 · ' + families[edits[0].id][edits[0].id] +
@@ -279,6 +295,7 @@ function review() {
     $('instructions').textContent = (big ? '改动较多，请先复制改动，粘贴到 GitHub Issue 正文。' : '将打开预填的 GitHub Issue。') +
       '请补充原因并确认发布。内容将公开，由维护者审核合并。';
     issue.href = link.href;
+    if (writer) $('instructions').textContent = '保存会将下列改动一次性提交到 main，并公开显示在 GitHub。';
     $('copy').onclick = async () => {
       try { await navigator.clipboard.writeText(body); toast('已复制改动'); }
       catch {
@@ -291,7 +308,26 @@ function review() {
       }
     };
   }
-  $('changes').showModal();
+  if (message) $('instructions').textContent = message;
+  if (!$('changes').open) $('changes').showModal();
+}
+
+async function runAccountAction(action) {
+  const dialog = $('changes');
+  const prevent = event => event.preventDefault();
+  dialog.addEventListener('cancel', prevent);
+  dialog.inert = true;
+  $('identity').textContent = '正在连接 GitHub…';
+  let message;
+  try { message = await action(); }
+  catch (error) {
+    message = error instanceof TypeError || error.name === 'TimeoutError'
+      ? '连接中断，请先检查 GitHub 上的提交记录。草稿已保留。' : error.message;
+  } finally {
+    dialog.inert = false;
+    dialog.removeEventListener('cancel', prevent);
+    review(message);
+  }
 }
 
 async function start() {
@@ -336,9 +372,30 @@ async function start() {
   $('next').onclick = () => select(visible[visible.indexOf(active) + 1]);
   $('reset').onclick = () => restore(false);
   $('clear').onclick = () => restore(true);
-  $('review').onclick = review;
+  $('review').onclick = () => review();
+  $('login').onclick = () => runAccountAction(github.login);
+  $('publish').onclick = () => runAccountAction(async () => {
+    const { oid } = await github.publish(edits, original);
+    original = tables;
+    // A second tab may have changed the stored draft while GitHub was saving.
+    let latest;
+    try { latest = localStorage.getItem(storageKey); } catch { saved = false; }
+    if (latest && latest !== JSON.stringify(edits)) {
+      edits = [];
+      changed.clear();
+      conflict = true;
+      list();
+      draw();
+      return '已保存 ' + oid.slice(0, 7) + '。其他标签页的草稿已保留，请刷新页面。';
+    }
+    update([]);
+    if (!saved) return '已保存到 main · ' + oid.slice(0, 7) + '。浏览器未能清除草稿，请检查本地存储。';
+    return '已保存到 main · ' + oid.slice(0, 7) + '。在线词库将在页面部署后更新。';
+  });
   $('close').onclick = () => $('changes').close();
   select(routes.find(row => row[0] === edits[0]?.id) ?? routes[0], false);
+  try { if (await github.finishLogin()) review(); }
+  catch (error) { review(error.message); }
 }
 start().catch(error => {
   $('families').textContent = location.protocol === 'file:' ? '请通过本地 HTTP 服务或在线编辑器打开。' : '读取失败，请刷新页面。' + error.message;

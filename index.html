@@ -8,7 +8,8 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="./editor/heads-0.webp" as="image">
   <link rel="stylesheet" href="./editor/style.css?v=shared-bosses">
-  <script type="module" src="./editor/app.js?v=shared-bosses"></script>
+  <meta name="referrer" content="no-referrer">
+  <script type="module" src="./editor/app.js?v=github-review"></script>
 </head>
 <body>
 <header class="top">
@@ -49,9 +50,10 @@
 <dialog id="changes" aria-labelledby="review-title">
   <div class="line"><h2 id="review-title">查看改动</h2><button id="close" aria-label="关闭"><i data-icon="x"></i></button></div>
   <p class="note" id="instructions"></p>
+  <div class="line" id="account" hidden><span class="note" id="identity" role="status"></span><button id="login">GitHub 登录</button></div>
   <div id="diff"></div>
   <div id="exports"></div>
-  <div class="actions"><button id="clear">清空草稿</button><button id="copy">复制改动</button><a class="primary" id="issue" target="_blank" rel="noopener"><i data-icon="git"></i>前往 GitHub 提交<i data-icon="out"></i></a></div>
+  <div class="actions"><button id="clear">清空草稿</button><button id="copy">复制改动</button><a class="primary" id="issue" target="_blank" rel="noopener"><i data-icon="git"></i>提交 Issue<i data-icon="out"></i></a><button class="primary" id="publish" hidden>保存到 main</button></div>
 </dialog>
 <dialog id="confirm" aria-labelledby="question"><h2 id="question"></h2><p class="note">清除后将恢复词库中的原始昵称。</p><form method="dialog" class="actions"><button value="cancel" autofocus>取消</button><button class="primary" value="yes">确认还原</button></form></dialog>
 <div id="toast" role="status" hidden></div>
