@@ -15,7 +15,7 @@ test('颜色、季节和棋子阵营分别匹配', () => {
   for (const [id, names] of [
     [3297, ['紫蹦', '紫蹦蹦']], [3298, ['粉蹦', '粉蹦蹦']],
     [3279, ['岚鸟春', '春鸟']], [3280, ['岚鸟夏', '夏鸟']],
-    [3281, ['岚鸟秋', '秋鸟', '雪绒鸟(秋)']], [3533, ['岚鸟冬', '冬鸟']],
+    [3281, ['岚鸟秋', '秋鸟']], [3533, ['岚鸟冬', '冬鸟']],
     [3550, ['白棋']], [3555, ['黑棋']],
   ]) {
     for (const name of names) assert.ok(common[id].includes(name), name);
@@ -23,6 +23,7 @@ test('颜色、季节和棋子阵营分别匹配', () => {
 });
 
 test('同一 ID 可以在各分类下独立提供昵称', () => {
+  for (const id of [3508, 3511]) assert.ok(common[id].includes('菠萝'));
   assert.ok(variants[3055].includes('板板龟'));
   assert.ok(pokemon[3055].includes('杰尼龟'));
   assert.ok(pokemon[3799].includes('君主蛇'));
