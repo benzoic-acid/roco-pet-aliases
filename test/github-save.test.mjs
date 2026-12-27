@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { packs } from '../editor/rules.mjs';
 import { save } from '../scripts/github-save.mjs';
+import { maintenanceServer } from '../scripts/maintain.mjs';
+import { request } from 'node:http';
+import { once } from 'node:events';
 
 const edit = { id: '1', pack: 'common', before: ['旧称'], add: ['新称'], remove: ['旧称'] };
 function fixture() {
@@ -47,4 +50,34 @@ test('拒绝只读账号、过期草稿、正式名和任意路径', async () =>
   await assert.rejects(save(api, [{ ...edit, add: ['甲'] }]), { status: 400 });
   await assert.rejects(save(api, [{ ...edit, pack: '../data/families' }]), { status: 400 });
   assert.equal(commits.length, 0);
+});
+
+test('本机维护页只在同源确认并核对账号后保存', async t => {
+  const { api, commits } = fixture();
+  const server = maintenanceServer((path, data) => path === '/user' ? { login: 'editor' } : api(path, data));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const send = (path, login, origin = 'http://127.0.0.1:18761') => new Promise((resolve, reject) => {
+    const req = request({
+      hostname: '127.0.0.1', port: server.address().port, path, method: 'POST',
+      headers: { Host: '127.0.0.1:18761', Origin: origin, 'Content-Type': 'application/json' },
+    }, res => {
+      let text = '';
+      res.setEncoding('utf8');
+      res.on('data', chunk => { text += chunk; });
+      res.on('end', () => resolve([res.statusCode, text && JSON.parse(text)]));
+    });
+    req.on('error', reject);
+    req.end(JSON.stringify({ edits: [edit], login }));
+  });
+  const [status, preview] = await send('/preview');
+  assert.equal(status, 200);
+  assert.equal(preview.login, 'editor');
+  assert.deepEqual(preview.rows, [{ title: '甲 · 1 · 常用昵称', add: ['新称'], remove: ['旧称'] }]);
+  assert.equal((await send('/save', 'editor', 'https://example.org'))[0], 403);
+  assert.equal((await send('/save', 'other'))[0], 409);
+  assert.equal(commits.length, 0);
+  assert.deepEqual(await send('/save', 'editor'), [200, { oid: 'saved' }]);
+  assert.equal(commits.length, 1);
 });

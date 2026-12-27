@@ -285,6 +285,22 @@ function review(message = '') {
     pr.rel = 'noopener';
     pr.title = '先将下载的分类文件提交到你的分支，再选择该分支发起 PR';
     outputs.append(pr);
+    if (!github.endpoint) {
+      const local = el('a', 'primary', '维护者保存');
+      const payload = edits.map(e => ({ ...e, before: original[e.pack][e.id] ?? [] }));
+      local.href = 'http://127.0.0.1:18761/#' + encodeURIComponent(JSON.stringify(payload));
+      local.target = '_blank';
+      local.rel = 'noopener noreferrer';
+      local.title = '先启动维护昵称.cmd，再用本机 GitHub 账号核对并保存到 main';
+      const help = el('a', '', '首次设置 ↗');
+      help.href = 'https://github.com/benzoic-acid/roco-pet-aliases/blob/main/GITHUB_LOGIN.md';
+      help.target = '_blank';
+      help.rel = 'noopener';
+      const tools = el('div', 'line');
+      tools.style.width = '100%';
+      tools.append(local, el('small', '', '需要先启动本机维护服务'), help);
+      outputs.append(tools);
+    }
     const body = report(families, edits);
     const link = new URL('https://github.com/benzoic-acid/roco-pet-aliases/issues/new');
     link.searchParams.set('title', '昵称更新 · ' + families[edits[0].id][edits[0].id] +
@@ -292,8 +308,8 @@ function review(message = '') {
     link.searchParams.set('body', body);
     const big = link.href.length > 7000;
     if (big) link.searchParams.delete('body');
-    $('instructions').textContent = (big ? '改动较多，请先复制改动，粘贴到 GitHub Issue 正文。' : '将打开预填的 GitHub Issue。') +
-      '请补充原因并确认发布。内容将公开，由维护者审核合并。';
+    $('instructions').textContent = big ? '通过 Issue 投稿时，请复制改动并粘贴到正文。'
+      : '普通投稿请选择「提交 Issue」。维护者可以直接保存到 main。';
     issue.href = link.href;
     if (writer) $('instructions').textContent = '保存会将下列改动一次性提交到 main，并公开显示在 GitHub。';
     $('copy').onclick = async () => {

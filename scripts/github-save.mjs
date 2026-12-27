@@ -12,7 +12,7 @@ export async function permission(api) {
   return info.permissions?.push === true;
 }
 
-export async function save(api, edits) {
+export async function prepare(api, edits) {
   if (!await permission(api)) throw failure(403, '当前账号没有写入权限，可以提交 Issue。');
   if (!Array.isArray(edits) || !edits.length || edits.some(e =>
     !packs.includes(e?.pack) || !/^[1-9]\d*$/.test(e.id) || typeof e.id !== 'string' ||
@@ -49,6 +49,11 @@ export async function save(api, edits) {
     expectedHeadOid: sha, fileChanges: { additions },
     message: { headline: '更新 ' + count + ' 个精灵家族的昵称' },
   };
+  return { input, delta, families };
+}
+
+export async function save(api, edits) {
+  const { input } = await prepare(api, edits);
   const result = await api('/graphql', {
     query: 'mutation Save($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}',
     variables: { input },
