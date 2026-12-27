@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseTable, readCatalog, validate } from '../scripts/catalog.mjs';
 
-const { common, variants, pokemon, memes } = readCatalog();
+const { common, variants, pokemon, arknights } = readCatalog();
 
 test('常用昵称按初始形态 ID 聚合', () => {
   for (const [id, name] of [[3049, '懒人'], [3237, '怂猫'], [3577, '鱿鱼'], [3577, '鱿墨'],
@@ -26,15 +26,16 @@ test('同一 ID 可以在各分类下独立提供昵称', () => {
   assert.ok(variants[3055].includes('板板龟'));
   assert.ok(pokemon[3055].includes('杰尼龟'));
   assert.ok(pokemon[3799].includes('君主蛇'));
-  assert.ok(memes[3115].includes('傻子鱼'));
+  assert.ok(common[3115].includes('傻子鱼'));
+  assert.ok(arknights[3115].includes('克莱门莎'));
 });
 
 const families = { 1: { 1: '甲', 2: '乙' } };
-const tables = { common: { 1: ['小Ａ'] }, variants: {}, pokemon: {}, crossover: {}, memes: {} };
+const tables = { common: { 1: ['小Ａ'] }, variants: {}, pokemon: {}, arknights: {}, crossover: {}, controversial: {} };
 
 test('校验家族 ID、昵称数组和文本格式', () => {
   assert.throws(() => parseTable('{"1":[],"1":[]}', 'test'), /重复字段/);
-  assert.throws(() => validate(families, { ...tables, memes: { 2: ['小乙'] } }), /未知家族/);
+  assert.throws(() => validate(families, { ...tables, controversial: { 2: ['小乙'] } }), /未知家族/);
   assert.throws(() => validate({ ...families, 2: { 2: '乙' } }, tables), /形态无效或重复/);
   const check = value => validate(families, { ...tables, common: { 1: value } });
   for (const value of [[], '小甲', { name: '甲', aliases: ['小甲'] }]) {

@@ -8,6 +8,20 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 const families = JSON.parse(read('data/families.json'));
 const tables = readCatalog();
 
+test('明日方舟昵称定位风铃鲨，争议性昵称可独立投稿', () => {
+  assert.deepEqual(findFamilies(families, tables, '克莱门莎'), ['3115']);
+  const delta = [{ pack: 'controversial', id: '3115', add: ['测试称呼'], remove: [] }];
+  const next = apply(families, tables, delta);
+  assert.deepEqual(changes(tables, next), delta);
+  assert.match(report(families, delta), /争议性昵称/);
+});
+
+test('旧分类草稿中的增删合并到常用昵称', () => {
+  const edit = { pack: 'memes', id: '3115', add: ['测试鱼'], remove: ['傻子鱼'] };
+  const next = apply(families, tables, [edit]);
+  assert.deepEqual(changes(tables, next), [{ ...edit, pack: 'common' }]);
+});
+
 test('每个形态在头像图集中都有唯一位置', () => {
   const ids = JSON.parse(read('editor/heads.json'));
   const members = Object.values(families).flatMap(group => Object.keys(group).map(Number));

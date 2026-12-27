@@ -29,11 +29,12 @@
 
 | JSON 下载 | 收录范围 | 示例 |
 | --- | --- | --- |
-| [common.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/common.json) | 常用简称、形态称呼 | 雪影、紫蹦 |
+| [common.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/common.json) | 常用昵称、简称和形态称呼 | 雪影、紫蹦、洗脚鸟 |
 | [variants.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/variants.json) | 谐音、常见异写 | 樟脑丸、板板龟 |
 | [pokemon.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/pokemon.json) | 宝可梦相关称呼 | 杰尼龟、君主蛇 |
+| [arknights.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/arknights.json) | 明日方舟相关称呼 | 克莱门莎 |
 | [crossover.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/crossover.json) | 其他作品相关称呼 | 欢迎补充 |
-| [memes.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/memes.json) | 玩家戏称 | 洗脚鸟 |
+| [controversial.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/controversial.json) | 争议性昵称，可能带有贬义或冒犯意味 | 欢迎补充 |
 
 ## 收录规则
 

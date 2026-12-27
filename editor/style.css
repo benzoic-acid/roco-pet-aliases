@@ -117,7 +117,7 @@ del,#clear{color:#b34338}
  .dense .stats em{display:none}
  .stats{min-width:50px}.stats small,.stats em{font-size:11px}
  #hero,#sheet{padding:15px}.note,#summary{font-size:12px}
- .row{grid-template-columns:70px minmax(0,1fr);gap:6px;padding:10px 0}
+ .row{grid-template-columns:5em minmax(0,1fr);gap:6px;padding:10px 0}
  .row-title{grid-row:auto;align-self:center}.tags{grid-row:2;grid-column:2}.edit{grid-row:1}
  .row:has(.tags:empty){grid-template-rows:auto}
  #saved{font-size:11px}

@@ -2,7 +2,7 @@ import { normalize, packs, validate } from './rules.mjs';
 
 export const labels = {
   common: '常用昵称', variants: '谐音异写', pokemon: '宝可梦',
-  crossover: '其他作品', memes: '玩梗戏称',
+  arknights: '明日方舟', crossover: '其他作品', controversial: '争议性昵称',
 };
 
 // A shared boss belongs to one catalog entry but can appear on several rows.
@@ -75,7 +75,9 @@ export function changes(original, current) {
 // Persist edits instead of entire files so upstream additions survive a reload.
 export function apply(families, base, edits) {
   const next = structuredClone(base);
-  for (const { pack, id, add, remove } of edits) {
+  for (const { pack: source, id, add, remove } of edits) {
+    // Restore browser drafts saved before the categories merged.
+    const pack = source === 'memes' ? 'common' : source;
     if (!packs.includes(pack) || !Object.hasOwn(families, id) ||
         !Array.isArray(add) || !Array.isArray(remove)) throw new Error('草稿格式异常');
     const values = new Set(next[pack][id]);

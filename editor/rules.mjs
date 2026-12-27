@@ -1,4 +1,4 @@
-export const packs = ['common', 'variants', 'pokemon', 'crossover', 'memes'];
+export const packs = ['common', 'variants', 'pokemon', 'arknights', 'crossover', 'controversial'];
 export const isMap = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isId = value => /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value));
 const isText = value => typeof value === 'string' && value.trim() === value && value.length > 0;
