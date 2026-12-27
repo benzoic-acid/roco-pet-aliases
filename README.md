@@ -1,45 +1,58 @@
 # 洛克王国：世界 · 精灵昵称库
 
-用玩家熟悉的叫法查找整条进化链。比如搜「烟头」能找到柴渣虫和燃薪虫，搜「鱿鱼」能找到墨鱿士及其两个进化分支。
-
-[默认词库](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/dist/default.json) · [完整词库](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/dist/full.json) · [家族对照表](data/families.json) · [贡献指南](CONTRIBUTING.md)
-
-## 接入
-
-下载 [dist](dist) 中的 UTF-8 JSON。键是昵称，值是该家族的 `petBaseId` 数组。首项为初始形态，其余成员按 ID 排列，包含同一家族的分支和首领形态。数组顺序不表示进化路径。
+按需下载 [aliases](aliases) 里的 JSON 文件，即可用玩家熟悉的叫法搜索精灵。每个键是初始形态的 `petBaseId`，值是整个进化家族共享的昵称数组。
 
 ```json
 {
-  "懒人": [3049, 3101, 3102],
-  "怂猫": [3237, 3238],
-  "鱿鱼": [3577, 3578, 3579]
+  "3001": ["胖猫"],
+  "3002": ["蓝蓝", "大牌姐"],
+  "3297": ["紫蹦蹦", "蹦蹦种子彩玉球", "紫蹦"],
+  "3298": ["粉蹦", "粉蹦蹦", "蹦蹦种子短毛球"]
 }
 ```
 
-建议先模糊匹配正式名称，未命中时再查询昵称。需要整链展示时，可用 [家族对照表](data/families.json) 将名称命中的形态扩展到所属家族。同名精灵可能有不同的家族，例如「春鸟」和「秋鸟」分别指向春天和秋天的岚鸟进化链。
+## 下载词库
 
-| 词库 | 收录范围 | 默认包 |
+建议从常用昵称和异写开始，其余分类按需加载。每个文件都可独立使用。
+
+| JSON 下载 | 收录范围 | 示例 |
 | --- | --- | --- |
-| [common](dist/common.json) | 常用简称、形态称呼，如「雪影」「紫蹦」 | 包含 |
-| [variants](dist/variants.json) | 谐音、常见异写，如「樟脑丸」 | 包含 |
-| [pokemon](dist/pokemon.json) | 宝可梦相关称呼，如「杰尼龟」「君主蛇」 | 可选 |
-| [crossover](dist/crossover.json) | 其他作品相关称呼，欢迎补充 | 可选 |
-| [memes](dist/memes.json) | 玩梗和戏称 | 可选 |
+| [common.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/common.json) | 常用简称、形态称呼 | 雪影、紫蹦 |
+| [variants.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/variants.json) | 谐音、常见异写 | 樟脑丸、板板龟 |
+| [pokemon.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/pokemon.json) | 宝可梦相关称呼 | 杰尼龟、君主蛇 |
+| [crossover.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/crossover.json) | 其他作品相关称呼 | 欢迎补充 |
+| [memes.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/memes.json) | 玩梗、戏称 | 洗脚鸟 |
 
-`default.json` 合并前两项，`full.json` 合并全部词库。需要自选时，可以在默认包上叠加独立词库。以下示例在仓库根目录用 Node.js 运行。
+## 接入示例
+
+同一个 ID 可以出现在多个文件中。合并时请拼接数组，直接覆盖键会丢掉其他分类的昵称。下面的 Node.js 示例在仓库根目录运行。
 
 ```js
-const aliases = new Map(Object.entries({
-  ...require('./dist/default.json'),
-  ...require('./dist/pokemon.json')
-}))
-console.log(aliases.get('君主蛇')) // [3799, 3800, 3801]
+const packs = [
+  require('./aliases/common.json'),
+  require('./aliases/variants.json'),
+  require('./aliases/pokemon.json')
+]
+
+const byFamily = new Map()
+for (const pack of packs) {
+  for (const [id, aliases] of Object.entries(pack)) {
+    const root = Number(id)
+    byFamily.set(root, [...(byFamily.get(root) ?? []), ...aliases])
+  }
+}
+
+console.log(byFamily.get(3055)) // ['板板龟', '水泡龟', '杰尼龟']
 ```
 
-应用可以随版本打包 JSON，或将下载地址中的 `main` 替换为提交号以固定数据版本。个人备注适合留在各应用本地。
+搜索时先模糊匹配正式名称，再查昵称。应用根据自己的图鉴数据把命中的初始形态 ID 展开为家族成员，包括分支和首领形态。同名的独立家族按 ID 区分，例如彩玉球和短毛球的初始形态分别是 3297 和 3298。
+
+## 版本迁移
+
+使用旧版 `dist/default.json` 的项目可加载 `common.json` 和 `variants.json`，使用 `dist/full.json` 的项目可加载全部五个文件。新格式按家族 ID 查询昵称。仍依赖“昵称 → 成员 ID 数组”的应用可以暂时使用[旧版固定快照](https://github.com/benzoic-acid/roco-pet-aliases/tree/092a2b3cdc89905421cf5f0aaae37d4c6c90b04b/dist)，把原下载地址中的 `main` 换为 `092a2b3cdc89905421cf5f0aaae37d4c6c90b04b` 即可。
 
 ## 共同维护
 
-欢迎通过 [Issue](https://github.com/benzoic-acid/roco-pet-aliases/issues) 提供昵称、对应精灵和使用场景，或按[贡献指南](CONTRIBUTING.md)提交修改。
+欢迎[提交昵称](https://github.com/benzoic-acid/roco-pet-aliases/issues/new)或按[贡献指南](CONTRIBUTING.md)修改词库。[家族对照表](data/families.json)供贡献者查找 ID 和自动校验使用。
 
 本项目由玩家维护。项目代码与原创词库编排采用 [MIT 许可证](LICENSE)。游戏及其他作品的名称和商标归各自权利人所有。
