@@ -5,6 +5,27 @@ export const labels = {
   crossover: '其他作品', memes: '玩梗戏称',
 };
 
+export function formLabel(mid, name) {
+  if (mid === '3743') return '单手';
+  if (mid === '3660') return '双手';
+  const label = name.match(/（(.+)）$/)?.[1] ?? '';
+  return label.replace(/的样子$|形态$/, '').replace(/^本来$/, '');
+}
+
+export function findRoutes(routes, families, tables, query) {
+  const key = normalize(query).replace(/[()]/g, '');
+  if (!key) return routes;
+  const matches = routes.filter(route => route.some(mid => {
+    const label = families[route[0]][mid];
+    const display = label.split('（')[0] + formLabel(mid, label);
+    return mid.includes(key) || normalize(display).includes(key) ||
+      normalize(label).replace(/[()]/g, '').includes(key);
+  }));
+  if (matches.length) return matches;
+  const roots = new Set(findFamilies(families, tables, query));
+  return routes.filter(route => roots.has(route[0]));
+}
+
 export function findFamilies(families, tables, query) {
   const key = normalize(query);
   const names = [], aliases = [];

@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf8ee">
+  <meta name="theme-color" content="#ffffff">
   <title>精灵昵称簿 · 洛克王国：世界</title>
-  <link rel="icon" href="./editor/book.svg">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="./editor/heads-0.webp" as="image">
   <link rel="stylesheet" href="./editor/style.css">
   <script type="module" src="./editor/app.js"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="editor/book.svg" alt=""><h1>精灵昵称簿</h1><span>洛克王国：世界</span></div>
+  <div class="brand"><h1>精灵昵称簿</h1><span>洛克王国：世界</span></div>
   <div class="tools">
     <a class="repo" href="https://github.com/benzoic-acid/roco-pet-aliases" target="_blank" rel="noopener" aria-label="项目仓库"><i data-icon="git"></i><span>项目仓库</span></a>
     <button class="primary" id="review"><i data-icon="list"></i>查看改动<b id="count">0</b></button>
@@ -20,7 +21,7 @@
 <main>
   <aside>
     <div class="side-head">
-      <div class="line"><h2>精灵家族</h2><small id="total"></small></div>
+      <div class="line"><h2>进化链</h2><small id="total"></small></div>
       <label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="搜索名称、昵称或 ID" placeholder="搜索名称、昵称或 ID" autocomplete="off"></label>
       <nav aria-label="筛选精灵">
         <button data-mode="all" aria-pressed="true">全部</button><button data-mode="empty">待补充</button><button data-mode="filled">已收录</button><button data-mode="changed">已修改</button>
@@ -38,8 +39,8 @@
       <div id="faces"></div>
     </section>
     <section id="sheet">
-      <div class="line heading"><h2><i data-icon="tag"></i>家族昵称</h2><span id="saved" role="status"></span></div>
-      <p class="note">这里的昵称由整个家族共享，包含分支和首领形态。</p>
+      <div class="line heading"><h2>家族昵称</h2><span id="saved" role="status"></span></div>
+      <p class="note">按回车添加，点 × 移除。所有分支和首领形态共用昵称。</p>
       <div id="rows"></div>
       <div class="foot"><span id="summary"></span><button id="reset" disabled><i data-icon="undo"></i>还原本家族</button></div>
     </section>

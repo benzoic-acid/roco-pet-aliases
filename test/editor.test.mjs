@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readCatalog } from '../scripts/catalog.mjs';
-import { findFamilies, changes, apply, report, serialize } from '../editor/model.mjs';
+import { findRoutes, findFamilies, changes, apply, report, serialize } from '../editor/model.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const families = JSON.parse(read('data/families.json'));
@@ -13,7 +13,29 @@ test('每个形态在头像图集中都有唯一位置', () => {
   const members = Object.values(families).flatMap(group => Object.keys(group).map(Number));
   assert.deepEqual(ids.toSorted(), members.toSorted());
   assert.equal(new Set(ids).size, ids.length);
-  assert.ok(ids.length <= 26 * 26);
+  for (let i = 0; i < Math.ceil(ids.length / 100); i++) {
+    const image = readFileSync(new URL('../editor/heads-' + i + '.webp', import.meta.url));
+    assert.equal(image.toString('ascii', 8, 12), 'WEBP');
+  }
+});
+
+test('每行对应一条完整路线，覆盖所有家族和形态', () => {
+  const routes = JSON.parse(read('editor/routes.json'));
+  assert.deepEqual(routes.filter(r => r[0] === 3659), [[3659, 3743], [3659, 3660]]);
+  const search = term => findRoutes(routes.map(r => r.map(String)), families, tables, term);
+  assert.deepEqual(search('加油海葵'), [['3659','3743'],['3659','3660']]);
+  assert.deepEqual(search('加油蟹单手'), [['3659','3743']]);
+  assert.deepEqual(search('加油蟹（双手）'), [['3659','3660']]);
+  assert.equal(routes.filter(r => r[0] === 3124).length, 9);
+  assert.equal(new Set(routes.map(r => r.join())).size, routes.length);
+  for (const route of routes) {
+    assert.equal(new Set(route).size, route.length);
+    for (const id of route) assert.ok(Object.hasOwn(families[route[0]], id));
+  }
+  for (const [root, members] of Object.entries(families)) {
+    const ids = routes.filter(route => String(route[0]) === root).flat().map(String);
+    assert.deepEqual(new Set(ids), new Set(Object.keys(members)));
+  }
 });
 
 test('搜索形态、昵称和编号，正式名称优先', () => {
