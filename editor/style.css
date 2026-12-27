@@ -20,7 +20,7 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .primary,.primary:not(:disabled):hover{background:var(--blue);color:white;padding:8px 14px}
 .primary:not(:disabled):hover{background:#194a8b}
 #count{padding-left:3px}
-main{display:grid;grid-template-columns:clamp(460px,43%,590px) minmax(0,1fr);gap:16px;height:calc(100dvh - 86px);min-height:540px}
+main{display:grid;grid-template-columns:clamp(434px,39%,512px) minmax(0,1fr);gap:16px;height:calc(100dvh - 86px);min-height:540px}
 aside,article,dialog{background:white;border:1px solid #dce1e6;border-radius:9px;overflow:hidden}
 aside{display:flex;flex-direction:column}
 .side-head{padding:16px 16px 0}
@@ -32,14 +32,13 @@ nav button{padding:7px 6px 10px;font-size:13px;color:var(--muted);border:none;bo
 nav [aria-pressed=true]{color:var(--blue);border-color:var(--blue);font-weight:600}
 #families,article,#diff{overflow:auto;scrollbar-width:thin;scrollbar-color:#d1d7dd transparent}
 #families{border-top:1px solid var(--line);overscroll-behavior:contain}
-.pet{display:flex;justify-content:space-between;width:100%;gap:6px;padding:9px 16px 9px 9px;border:0;border-bottom:1px solid #edf0f3;border-radius:0}
+.pet{display:flex;justify-content:space-between;width:100%;gap:4px;padding:6px 12px 6px 7px;border:0;border-bottom:1px solid #edf0f3;border-radius:0}
 .pet[aria-current=true],.pet[aria-current=true]:hover{background:#eff5fc;box-shadow:inset 3px 0 var(--blue)}
 .chain{flex:1;min-width:0;align-items:start}
-.member{flex-direction:column;width:22%;flex-shrink:0;line-height:1.3;min-width:0;gap:2px}
+.member{flex-direction:column;flex:0 1 78px;line-height:1.3;min-width:0;gap:1px}
 .member strong{font-size:13px;font-weight:500}
 .member small{font-size:11px;overflow-wrap:anywhere}
 .head{display:block;flex:none;width:38px;height:38px;background-size:1000% 1000%;background-repeat:no-repeat}
-.step{width:4%;font-size:14px;margin-top:9px;color:#969fab}
 .stats{min-width:60px;flex-direction:column;align-items:end;gap:3px}
 .stats small,.stats em{font-size:12px;color:var(--muted);font-style:normal}
 .stats small{font-variant-numeric:tabular-nums}
@@ -50,7 +49,7 @@ nav [aria-pressed=true]{color:var(--blue);border-color:var(--blue);font-weight:6
 .arrows{gap:5px}
 .arrows button,#back,.add,#copy{border-color:#d6dbe0;padding:7px}
 #back{display:none}
-#faces{font-size:14px;margin-top:9px;line-height:1.8;color:#49596b}
+#faces{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;margin-top:9px;line-height:1.8;color:#49596b}
 .note{margin:7px 0 16px}
 #saved{gap:5px;color:#267357}
 .row{display:grid;grid-template-columns:90px minmax(0,1fr) minmax(167px,38%);align-items:center;gap:9px;min-height:66px;padding:13px 0;border-top:1px solid var(--line)}
@@ -100,9 +99,9 @@ del,#clear{color:#b34338}
  body:not(.detail) article,body.detail aside{display:none}
  #back{display:inline-flex}.identity{flex:1;margin:0 9px;gap:1px;align-items:start;flex-direction:column}.identity h2{font-size:17px}
  .identity>div{gap:6px}#number,#form{font-size:11px}
- .pet{padding:10px 6px}.chain{justify-content:start}
- .member{width:22%}.head{width:35px;height:35px}
- .member strong{font-size:12px}.step{font-size:12px}
+  .pet{padding:6px 5px}.chain{justify-content:start}
+ .member{flex-basis:70px}.head{width:35px;height:35px}
+ .member strong{font-size:12px}
  .stats{min-width:50px}.stats small,.stats em{font-size:11px}
  #hero,#sheet{padding:15px}.note,#summary{font-size:12px}
  .row{grid-template-columns:70px minmax(0,1fr);gap:6px;padding:10px 0}
@@ -112,7 +111,8 @@ del,#clear{color:#b34338}
  dialog{padding:16px}.actions{font-size:13px}.actions button{padding:7px}
 }
 @media(max-width:400px){
- .pet:has(.member:nth-of-type(7)) .stats{display:none}
+ .pet:has(.member:nth-child(5)) .stats{min-width:36px}
+ .pet:has(.member:nth-child(5)) em{display:none}
  .stats{min-width:42px}
  .member strong{font-size:11px}
  .member small{font-size:10px}

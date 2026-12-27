@@ -20,9 +20,20 @@ test('每个形态在头像图集中都有唯一位置', () => {
 });
 
 test('每行对应一条完整路线，覆盖所有家族和形态', () => {
-  const routes = JSON.parse(read('editor/routes.json'));
+  const entries = JSON.parse(read('editor/routes.json'));
+  const routes = entries.map(row => row.ids);
+  const numbers = new Map(entries.map(({ no, ids }) => [String(ids[0]), no]));
+  const order = entries.map(row => Number(row.no));
+  assert.deepEqual(order, order.toSorted((a, b) => a - b));
+  assert.deepEqual(entries[0], { no: '001', ids: [3004, 5025, 5026, 5027, 5028] });
+  assert.deepEqual(routes.filter(r => r[0] === 3001), [[3001, 3025, 3007, 5003, 5061]]);
+  assert.equal(routes.filter(r => r[0] === 3550).length, 4);
+  assert.equal(new Set(routes.map(route => route.filter(id => id < 5000).join())).size, routes.length);
   assert.deepEqual(routes.filter(r => r[0] === 3659), [[3659, 3743], [3659, 3660]]);
-  const search = term => findRoutes(routes.map(r => r.map(String)), families, tables, term);
+  const search = term => findRoutes(routes.map(r => r.map(String)), families, tables, term, numbers);
+  assert.equal(search('#001')[0][0], '3004');
+  assert.deepEqual(search('002').map(row => row[0]), ['3001', '3891']);
+  assert.deepEqual(search('圣火迪莫'), search('001'));
   assert.deepEqual(search('加油海葵'), [['3659','3743'],['3659','3660']]);
   assert.deepEqual(search('加油蟹单手'), [['3659','3743']]);
   assert.deepEqual(search('加油蟹（双手）'), [['3659','3660']]);

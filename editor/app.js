@@ -4,7 +4,7 @@ import { icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'roco-pet-aliases:edits:v1';
-let routes, active;
+let routes, active, numbers;
 let families, original, tables, portraits, selected, visible, edits, changed, mode = 'all';
 let toastTimer, saved = true, conflict = false;
 const drafts = new Map();
@@ -61,7 +61,7 @@ function count(id) {
 
 function list(scroll = false) {
   const q = $('query').value;
-  visible = findRoutes(routes, families, tables, q).filter(route => {
+  visible = findRoutes(routes, families, tables, q, numbers).filter(route => {
     const id = route[0];
     return (mode === 'all' || (mode === 'empty' && !count(id)) ||
       (mode === 'filled' && count(id)) || (mode === 'changed' && changed.has(id)));
@@ -72,9 +72,9 @@ function list(scroll = false) {
   for (const route of visible) {
     const id = route[0];
     const family = families[id];
-    const item = button(route.map(mid => family[mid]).join(' → '), null, () => select(route), 'pet');
+    const item = button(route.map(mid => family[mid]).join(' '), null, () => select(route), 'pet');
     const chain = el('span','chain');
-    route.forEach((mid, i) => {
+    route.forEach(mid => {
       const name = family[mid];
       const part = el('span','member');
       const form = formLabel(mid, name);
@@ -82,12 +82,11 @@ function list(scroll = false) {
       part.title = '#' + mid + ' ' + name;
       part.append(head(mid), el('strong', '', short(name)));
       if (form || boss) part.append(el('small', '', boss ? '首领' : form));
-      if (i) chain.append(el('span', 'step', boss ? '·' : '→'));
       chain.append(part);
     });
     const extra = el('span', 'stats');
     const total = count(id);
-    extra.append(el('small', '', '#' + id), el('em', '', changed.has(id) ? '已修改' : total ? total + ' 个昵称' : '待补充'));
+    extra.append(el('small', '', '#' + numbers.get(id)), el('em', '', changed.has(id) ? '已修改' : total ? total + ' 个昵称' : '待补充'));
     item.append(chain, extra);
     if (route === active) item.setAttribute('aria-current', 'true');
     rows.append(item);
@@ -106,15 +105,14 @@ function select(route, show = true) {
   if (show) document.body.classList.add('detail');
   const family = families[selected];
   $('title').textContent = short(family[selected]) + '家族';
-  $('number').textContent = '#' + selected;
+  $('number').textContent = '#' + numbers.get(selected) + '　ID ' + selected;
   const branches = routes.filter(row => row[0] === selected).length;
   $('form').textContent = branches > 1 ? branches + ' 条路线共用' : formLabel(selected, family[selected]);
-  $('faces').textContent = route.map((mid, index) => {
+  $('faces').replaceChildren(...route.map(mid => {
     const name = family[mid];
-    const detail = formLabel(mid, name);
-    const prefix = !index ? '' : Number(mid) >= 5000 ? ' · 首领 ' : ' → ';
-    return prefix + short(name) + (detail ? '（' + detail + '）' : '');
-  }).join('');
+    const detail = Number(mid) >= 5000 ? '首领' : formLabel(mid, name);
+    return el('span', '', short(name) + (detail ? '（' + detail + '）' : ''));
+  }));
   $('pane').scrollTop = 0;
   list(true);
   draw();
@@ -134,7 +132,7 @@ function draw() {
     return row;
   }));
   $('reset').disabled = !changed.has(selected);
-  $('summary').textContent = Object.keys(families[selected]).length + ' 个形态 · ' + count(selected) + ' 个昵称';
+  $('summary').textContent = Object.keys(families[selected]).length + ' 个形态　' + count(selected) + ' 个昵称';
   $('count').textContent = edits.reduce((sum, {add, remove}) => sum + add.length + remove.length, 0);
   $('saved').replaceChildren();
   if (conflict) $('saved').textContent = '草稿冲突，查看改动';
@@ -292,7 +290,8 @@ async function start() {
     ...packs.map(pack => load('aliases/' + pack + '.json')),
   ]);
   families = groups;
-  routes = chains.map(route => route.map(String));
+  numbers = new Map(chains.map(({no, ids}) => [String(ids[0]), no]));
+  routes = chains.map(({ids}) => ids.map(String));
   portraits = new Map(ids.map((id, i) => [String(id), i]));
   original = Object.fromEntries(packs.map((pack, i) => [pack, data[i]]));
   validate(families, original);

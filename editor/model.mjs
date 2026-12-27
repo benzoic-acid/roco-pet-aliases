@@ -12,9 +12,13 @@ export function formLabel(mid, name) {
   return label.replace(/的样子$|形态$/, '').replace(/^本来$/, '');
 }
 
-export function findRoutes(routes, families, tables, query) {
+export function findRoutes(routes, families, tables, query, numbers) {
   const key = normalize(query).replace(/[()]/g, '');
   if (!key) return routes;
+  if (numbers && /^(?:#\d{1,3}|\d{3})$/.test(key)) {
+    const no = key.replace('#', '').padStart(3, '0');
+    return routes.filter(route => numbers.get(route[0]) === no);
+  }
   const matches = routes.filter(route => route.some(mid => {
     const label = families[route[0]][mid];
     const display = label.split('（')[0] + formLabel(mid, label);
