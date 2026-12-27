@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8ee">
+  <title>精灵昵称簿 · 洛克王国：世界</title>
+  <link rel="icon" href="./editor/book.svg">
+  <link rel="stylesheet" href="./editor/style.css">
+  <script type="module" src="./editor/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="editor/book.svg" alt=""><h1>精灵昵称簿</h1><span>洛克王国：世界</span></div>
+  <div class="tools">
+    <a class="repo" href="https://github.com/benzoic-acid/roco-pet-aliases" target="_blank" rel="noopener" aria-label="项目仓库"><i data-icon="git"></i><span>项目仓库</span></a>
+    <button class="primary" id="review"><i data-icon="list"></i>查看改动<b id="count">0</b></button>
+  </div>
+</header>
+<main>
+  <aside>
+    <div class="side-head">
+      <div class="line"><h2>精灵家族</h2><small id="total"></small></div>
+      <label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="搜索名称、昵称或 ID" placeholder="搜索名称、昵称或 ID" autocomplete="off"></label>
+      <nav aria-label="筛选精灵">
+        <button data-mode="all" aria-pressed="true">全部</button><button data-mode="empty">待补充</button><button data-mode="filled">已收录</button><button data-mode="changed">已修改</button>
+      </nav>
+    </div>
+    <div id="families" tabindex="-1"><p class="hint">正在读取昵称库…</p></div>
+  </aside>
+  <article id="pane">
+    <section id="hero">
+      <div class="hero-top">
+        <button id="back" aria-label="返回家族列表"><i data-icon="left"></i></button>
+        <div class="identity"><div><h2 id="title">精灵家族</h2><span id="number"></span></div><p id="form"></p></div>
+        <div class="arrows"><button id="prev" aria-label="上一个家族"><i data-icon="left"></i></button><button id="next" aria-label="下一个家族"><i data-icon="right"></i></button></div>
+      </div>
+      <div id="faces"></div>
+    </section>
+    <section id="sheet">
+      <div class="line heading"><h2><i data-icon="tag"></i>家族昵称</h2><span id="saved" role="status"></span></div>
+      <p class="note">这里的昵称由整个家族共享，包含分支和首领形态。</p>
+      <div id="rows"></div>
+      <div class="foot"><span id="summary"></span><button id="reset" disabled><i data-icon="undo"></i>还原本家族</button></div>
+    </section>
+  </article>
+</main>
+<dialog id="changes" aria-labelledby="review-title">
+  <div class="line"><h2 id="review-title">查看改动</h2><button id="close" aria-label="关闭"><i data-icon="x"></i></button></div>
+  <p class="note" id="instructions"></p>
+  <div id="diff"></div>
+  <div id="exports"></div>
+  <div class="actions"><button id="clear">清空草稿</button><button id="copy">复制改动</button><a class="primary" id="issue" target="_blank" rel="noopener"><i data-icon="git"></i>前往 GitHub 提交<i data-icon="out"></i></a></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="question"><h2 id="question"></h2><p class="note">清除后将恢复词库中的原始昵称。</p><form method="dialog" class="actions"><button value="cancel" autofocus>取消</button><button class="primary" value="yes">确认还原</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>请启用 JavaScript 以加载精灵和词库。</noscript>
+</body>
+</html>

@@ -1,5 +1,11 @@
 # 洛克王国：世界 · 精灵昵称库
 
+**[打开精灵昵称簿](https://benzoic-acid.github.io/roco-pet-aliases/)** · [贡献指南](CONTRIBUTING.md)
+
+按名称、昵称或 ID 搜索精灵，核对头像和形态后就可以添加或移除昵称。点「查看改动」可以下载修改过的分类文件，或前往 GitHub 确认提交。草稿保存在当前浏览器。
+
+## 开发者接入
+
 按需下载 [aliases](aliases) 里的 JSON 文件，即可用玩家熟悉的叫法搜索精灵。每个键是初始形态的 `petBaseId`，值是整个进化家族共享的昵称数组。
 
 ```json
@@ -55,4 +61,4 @@ console.log(byFamily.get(3055)) // ['板板龟', '水泡龟', '杰尼龟']
 
 欢迎[提交昵称](https://github.com/benzoic-acid/roco-pet-aliases/issues/new)或按[贡献指南](CONTRIBUTING.md)修改词库。[家族对照表](data/families.json)供贡献者查找 ID 和自动校验使用。
 
-本项目由玩家维护。项目代码与原创词库编排采用 [MIT 许可证](LICENSE)。游戏及其他作品的名称和商标归各自权利人所有。
+本项目由玩家维护。项目代码与原创词库编排采用 [MIT 许可证](LICENSE)。头像图集仅供辨认精灵，图像、游戏名称及商标的权利归各自权利人所有。MIT 许可范围限于本项目的原创内容。

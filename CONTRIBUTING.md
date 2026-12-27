@@ -1,5 +1,16 @@
 # 维护精灵昵称
 
+## 使用在线编辑器
+
+1. 打开[精灵昵称簿](https://benzoic-acid.github.io/roco-pet-aliases/)，按正式名、昵称或 ID 搜索。选中家族后核对形态和头像。
+2. 选择对应分类，点「添加昵称」并按回车或勾号确认。点昵称旁的 × 可以移除。已确认的改动保存在当前浏览器。
+3. 点「查看改动」核对增删内容，选择「前往 GitHub 提交」，登录后补充使用场景并确认发布公开 Issue。维护者审核后合并。改动较多时，请按页面提示复制到 Issue 正文。提交后可以清空本地草稿。
+4. 如果希望直接提交 PR，可以在「查看改动」中下载有变动的分类文件，核对后替换对应的 `aliases/*.json`。
+
+在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1` 后可访问 [本地编辑器](http://127.0.0.1:8000/)。头像图集 `editor/heads.webp` 每行 26 格，每格 80 × 80 像素，按 `editor/heads.json` 中的形态 ID 顺序排列。添加新形态时请同步补充图集和索引。
+
+## 直接修改词库
+
 可以直接[提交 Issue](https://github.com/benzoic-acid/roco-pet-aliases/issues/new)，说明昵称、精灵、形态和常见使用场景。若要提交 PR，请按以下步骤修改。
 
 1. 在 [data/families.json](data/families.json) 搜索精灵名称。外层键是初始形态 ID，内层列出家族成员。请核对颜色、季节和地区。

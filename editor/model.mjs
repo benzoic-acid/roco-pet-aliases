@@ -1,0 +1,66 @@
+import { normalize, packs, validate } from './rules.mjs';
+
+export const labels = {
+  common: '常用昵称', variants: '谐音异写', pokemon: '宝可梦',
+  crossover: '其他作品', memes: '玩梗戏称',
+};
+
+export function findFamilies(families, tables, query) {
+  const key = normalize(query);
+  const names = [], aliases = [];
+  for (const [id, members] of Object.entries(families)) {
+    if (Object.entries(members).some(([mid, name]) => mid.includes(key) || normalize(name).includes(key))) {
+      names.push(id);
+    } else if (packs.some(pack => tables[pack][id]?.some(name => normalize(name).includes(key)))) {
+      aliases.push(id);
+    }
+  }
+  return names.length ? names : aliases;
+}
+
+export function changes(original, current) {
+  const rows = [];
+  for (const pack of packs) {
+    const ids = new Set([...Object.keys(original[pack]), ...Object.keys(current[pack])]);
+    for (const id of ids) {
+      const before = original[pack][id] ?? [];
+      const after = current[pack][id] ?? [];
+      const add = after.filter(v => !before.includes(v));
+      const remove = before.filter(v => !after.includes(v));
+      if (add.length || remove.length) rows.push({ pack, id, add, remove });
+    }
+  }
+  return rows;
+}
+
+// Persist edits instead of entire files so upstream additions survive a reload.
+export function apply(families, base, edits) {
+  const next = structuredClone(base);
+  for (const { pack, id, add, remove } of edits) {
+    if (!packs.includes(pack) || !Object.hasOwn(families, id) ||
+        !Array.isArray(add) || !Array.isArray(remove)) throw new Error('草稿格式异常');
+    const values = new Set(next[pack][id]);
+    for (const name of remove) values.delete(name);
+    for (const name of add) values.add(name);
+    if (values.size) next[pack][id] = [...values];
+    else delete next[pack][id];
+  }
+  validate(families, next);
+  return next;
+}
+
+export function serialize(table) {
+  const lines = Object.entries(table).map(([id, names]) =>
+    '  "' + id + '": [' + names.map(n => JSON.stringify(n)).join(', ') + ']');
+  return lines.length ? '{\n' + lines.join(',\n') + '\n}\n' : '{}\n';
+}
+
+export function report(families, edits) {
+  const sections = edits.map(({id, pack, add, remove}) => {
+    const lines = ['### ' + families[id][id] + ' · ' + id + ' · ' + labels[pack]];
+    if (add.length) lines.push('新增 ' + JSON.stringify(add));
+    if (remove.length) lines.push('移除 ' + JSON.stringify(remove));
+    return lines.join('\n');
+  });
+  return sections.join('\n\n') + '\n\n### 使用场景或修改原因\n';
+}
