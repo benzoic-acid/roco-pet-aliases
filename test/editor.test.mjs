@@ -102,6 +102,18 @@ test('搜索形态、昵称和编号，正式名称优先', () => {
   assert.deepEqual(findFamilies(families, { ...tables, variants: {3001:['白发懒人甲']} }, '白发懒人'), ['3049']);
 });
 
+test('名称和形态片段可直接检索对应路线', () => {
+  const { members, routes } = displayRows(families, JSON.parse(read('editor/routes.json')));
+  const empty = Object.fromEntries(Object.keys(tables).map(pack => [pack, {}]));
+  for (const [query, root] of [
+    ['鸭吉吉等一等', '3453'], ['污染波波螺', '3511'], ['海枝枝黄', '3431'],
+    ['丢丢(火山)', '3288'], ['岚鸟春', '3279'], ['岚鸟夏', '3280'], ['岚鸟秋', '3281'],
+  ]) {
+    assert.deepEqual(findRoutes(routes, members, empty, query).map(row => row[0]), [root], query);
+    assert.deepEqual(findFamilies(families, empty, query), [root], query);
+  }
+});
+
 test('共享昵称返回所有家族及其各条进化路线', () => {
   const { members, routes } = displayRows(families, JSON.parse(read('editor/routes.json')));
   const search = query => findRoutes(routes, members, tables, query).map(row => row[0]).sort();

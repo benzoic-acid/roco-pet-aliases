@@ -38,6 +38,19 @@ function numericAliasRoots(tables, key) {
   return roots;
 }
 
+function matchesMember(mid, label, key) {
+  const [name, form = ''] = normalize(label).split(/[()]/);
+  if (mid.includes(key) || (name + form).includes(key) ||
+      (name + normalize(formLabel(mid, label))).includes(key)) return true;
+  if (!form) return false;
+  for (let i = 1; i < key.length; i++) {
+    const left = key.slice(0, i), right = key.slice(i);
+    if (left.length >= 2 && name.includes(left) && form.includes(right)) return true;
+    if (right.length >= 2 && name.includes(right) && form.includes(left)) return true;
+  }
+  return false;
+}
+
 export function findRoutes(routes, families, tables, query, numbers) {
   const key = normalize(query).replace(/[()]/g, '');
   if (!key) return routes;
@@ -47,12 +60,7 @@ export function findRoutes(routes, families, tables, query, numbers) {
   }
   const numericRoots = numericAliasRoots(tables, key);
   if (numericRoots?.size) return routes.filter(route => numericRoots.has(route[0]));
-  const matches = routes.filter(route => route.some(mid => {
-    const label = families[route[0]][mid];
-    const display = label.split('（')[0] + formLabel(mid, label);
-    return mid.includes(key) || normalize(display).includes(key) ||
-      normalize(label).replace(/[()]/g, '').includes(key);
-  }));
+  const matches = routes.filter(route => route.some(mid => matchesMember(mid, families[route[0]][mid], key)));
   if (matches.length) return matches;
   const roots = new Set(findFamilies(families, tables, query));
   return routes.filter(route => roots.has(route[0]));
@@ -60,11 +68,12 @@ export function findRoutes(routes, families, tables, query, numbers) {
 
 export function findFamilies(families, tables, query) {
   const key = normalize(query);
+  const nameKey = key.replace(/[()]/g, '');
   const numericRoots = numericAliasRoots(tables, key);
   if (numericRoots?.size) return [...numericRoots];
   const names = [], aliases = [];
   for (const [id, members] of Object.entries(families)) {
-    if (Object.entries(members).some(([mid, name]) => mid.includes(key) || normalize(name).includes(key))) {
+    if (Object.entries(members).some(([mid, name]) => matchesMember(mid, name, nameKey))) {
       names.push(id);
     } else if (packs.some(pack => tables[pack][id]?.some(name => normalize(name).includes(key)))) {
       aliases.push(id);
