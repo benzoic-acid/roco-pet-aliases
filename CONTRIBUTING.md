@@ -14,7 +14,7 @@
 可以直接[提交 Issue](https://github.com/benzoic-acid/roco-pet-aliases/issues/new)，说明昵称、精灵、形态和常见使用场景。若要提交 PR，请按以下步骤修改。
 
 1. 在 [data/families.json](data/families.json) 搜索精灵名称。外层键是初始形态 ID，内层列出家族成员。请核对颜色、季节和地区。
-2. 按[分类说明](README.md#下载词库)选择 [aliases](aliases) 下的文件。找到初始形态 ID 后向数组追加昵称。首次出现的家族按数字升序插入一行。删除最后一个昵称时一并移除该行。
+2. 按[分类说明](#词库分类)选择 [aliases](aliases) 下的文件。找到初始形态 ID 后向数组追加昵称。首次出现的家族按数字升序插入一行。删除最后一个昵称时一并移除该行。
 3. 在仓库根目录使用 Node.js 20 或更新版本执行 `npm test`，提交修改并在 PR 中说明叫法来源。GitHub 也会自动运行校验。
 
 例如「烟头」适用于柴渣虫和燃薪虫，使用初始形态柴渣虫的 ID。
@@ -25,11 +25,21 @@
 }
 ```
 
+## 词库分类
+
+| JSON 下载 | 收录范围 | 示例 |
+| --- | --- | --- |
+| [common.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/common.json) | 常用简称、形态称呼 | 雪影、紫蹦 |
+| [variants.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/variants.json) | 谐音、常见异写 | 樟脑丸、板板龟 |
+| [pokemon.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/pokemon.json) | 宝可梦相关称呼 | 杰尼龟、君主蛇 |
+| [crossover.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/crossover.json) | 其他作品相关称呼 | 欢迎补充 |
+| [memes.json](https://raw.githubusercontent.com/benzoic-acid/roco-pet-aliases/main/aliases/memes.json) | 玩家戏称 | 洗脚鸟 |
+
 ## 收录规则
 
 - 每个昵称只收录一次。同一 ID 可以在多个分类中出现。一个叫法可能指向多个家族时，请先提 Issue 讨论限定词。
 - 昵称长度为 1 至 80 个字符。校验会统一全半角和大小写，忽略空白、下划线、连字符、中点和英文句点。正式名称由应用自身检索。
-- 跨作品称呼和玩梗分别放入相应分类。个人备注、账号信息和交易记录请留在本地。
+- 个人备注、账号信息和交易记录请留在本地。
 - 新增家族或成员时，请同步补充家族对照表并在 PR 中说明核对依据。分支共享初始形态，同名的独立家族分别建组。每个成员 ID 只属于一组。
 
 编辑器可使用 [JSON Schema](schema/aliases.schema.json) 校验文件结构。自动测试还会核对家族 ID、正式名称和跨分类冲突。
