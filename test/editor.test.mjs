@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readCatalog } from '../scripts/catalog.mjs';
-import { findRoutes, findFamilies, changes, apply, report, serialize } from '../editor/model.mjs';
+import { displayRows, findRoutes, findFamilies, changes, apply, report, serialize } from '../editor/model.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const families = JSON.parse(read('data/families.json'));
@@ -19,7 +19,7 @@ test('每个形态在头像图集中都有唯一位置', () => {
   }
 });
 
-test('每行对应一条完整路线，覆盖所有家族和形态', () => {
+test('按图鉴顺序展示，覆盖所有家族和形态', () => {
   const entries = JSON.parse(read('editor/routes.json'));
   const routes = entries.map(row => row.ids);
   const numbers = new Map(entries.map(({ no, ids }) => [String(ids[0]), no]));
@@ -37,7 +37,11 @@ test('每行对应一条完整路线，覆盖所有家族和形态', () => {
   assert.deepEqual(search('加油海葵'), [['3659','3743'],['3659','3660']]);
   assert.deepEqual(search('加油蟹单手'), [['3659','3743']]);
   assert.deepEqual(search('加油蟹（双手）'), [['3659','3660']]);
-  assert.equal(routes.filter(r => r[0] === 3124).length, 9);
+  for (const [id, size] of [[3136, 6], [3307, 8], [3124, 13]]) {
+    const grouped = routes.filter(r => r[0] === id);
+    assert.equal(grouped.length, 1);
+    assert.equal(grouped[0].length, size);
+  }
   assert.equal(new Set(routes.map(r => r.join())).size, routes.length);
   for (const route of routes) {
     assert.equal(new Set(route).size, route.length);
@@ -46,6 +50,26 @@ test('每行对应一条完整路线，覆盖所有家族和形态', () => {
   for (const [root, members] of Object.entries(families)) {
     const ids = routes.filter(route => String(route[0]) === root).flat().map(String);
     assert.deepEqual(new Set(ids), new Set(Object.keys(members)));
+  }
+});
+
+test('同一首领可在不同家族显示，昵称归属保持独立', () => {
+  const { members, routes } = displayRows(families, JSON.parse(read('editor/routes.json')));
+  const search = q => findRoutes(routes, members, tables, q);
+  const ducks = search('鸭吉吉国王');
+  assert.deepEqual(ducks.map(row => row[0]), ['3012','3036','3452','3453','3495','3742']);
+  assert.ok(ducks.every(row => row.at(-1) === '5006'));
+  assert.deepEqual(search('烈火战神').map(row => row[0]), ['3003','3897']);
+  assert.deepEqual(search('武斗酷猫').map(row => row[0]), ['3001','3891']);
+  assert.deepEqual(search('钻石蜗').map(row => row[0]), ['3307']);
+  assert.equal(search('杨桃抹茶')[0][0], '3124');
+  assert.equal(families[3036][5006], undefined);
+  assert.equal(members[3036][5006], '鸭吉吉国王');
+  const draft = apply(families, tables, [{pack:'common', id:'3036', add:['紧实鸭测试'], remove:[]}]);
+  assert.deepEqual(draft.common[3012], tables.common[3012]);
+  for (const route of routes) {
+    assert.equal(new Set(route).size, route.length);
+    assert.ok(route.every(id => members[route[0]][id]));
   }
 });
 

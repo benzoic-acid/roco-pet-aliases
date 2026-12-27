@@ -5,6 +5,20 @@ export const labels = {
   crossover: '其他作品', memes: '玩梗戏称',
 };
 
+// A shared boss belongs to one catalog entry but can appear on several rows.
+export function displayRows(families, entries) {
+  const byId = Object.assign({}, ...Object.values(families));
+  const members = structuredClone(families);
+  const routes = entries.map(({ ids, sharedBosses = [] }) => {
+    for (const boss of sharedBosses) {
+      if (boss < 5000 || !byId[boss] || ids.includes(boss)) throw new Error('首领编号有误 ' + boss);
+      members[ids[0]][boss] = byId[boss];
+    }
+    return [...ids, ...sharedBosses].map(String);
+  });
+  return { members, routes };
+}
+
 export function formLabel(mid, name) {
   if (mid === '3743') return '单手';
   if (mid === '3660') return '双手';

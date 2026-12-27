@@ -1,10 +1,10 @@
 import { normalize, packs, validate } from './rules.mjs';
-import { apply, changes, findRoutes, formLabel, labels, report, serialize } from './model.mjs';
+import { apply, changes, displayRows, findRoutes, formLabel, labels, report, serialize } from './model.mjs?v=shared-bosses';
 import { icon } from './icons.js';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'roco-pet-aliases:edits:v1';
-let routes, active, numbers;
+let routes, active, numbers, members;
 let families, original, tables, portraits, selected, visible, edits, changed, mode = 'all';
 let toastTimer, saved = true, conflict = false;
 const drafts = new Map();
@@ -61,7 +61,7 @@ function count(id) {
 
 function list(scroll = false) {
   const q = $('query').value;
-  visible = findRoutes(routes, families, tables, q, numbers).filter(route => {
+  visible = findRoutes(routes, members, tables, q, numbers).filter(route => {
     const id = route[0];
     return (mode === 'all' || (mode === 'empty' && !count(id)) ||
       (mode === 'filled' && count(id)) || (mode === 'changed' && changed.has(id)));
@@ -71,10 +71,13 @@ function list(scroll = false) {
   backgrounds.disconnect();
   for (const route of visible) {
     const id = route[0];
-    const family = families[id];
+    const family = members[id];
     const item = button(route.map(mid => family[mid]).join(' '), null, () => select(route), 'pet');
     const chain = el('span','chain');
-    route.forEach(mid => {
+    const compact = route.length > 8;
+    const shown = compact ? route.slice(0, 5) : route;
+    if (shown.length > 5) item.classList.add('dense');
+    shown.forEach(mid => {
       const name = family[mid];
       const part = el('span','member');
       const form = formLabel(mid, name);
@@ -84,6 +87,11 @@ function list(scroll = false) {
       if (form || boss) part.append(el('small', '', boss ? '首领' : form));
       chain.append(part);
     });
+    if (compact) {
+      const more = el('span', 'more', '…');
+      more.title = route.slice(shown.length).map(mid => family[mid]).join('、');
+      chain.append(more);
+    }
     const extra = el('span', 'stats');
     const total = count(id);
     extra.append(el('small', '', '#' + numbers.get(id)), el('em', '', changed.has(id) ? '已修改' : total ? total + ' 个昵称' : '待补充'));
@@ -103,16 +111,26 @@ function select(route, show = true) {
   active = route;
   selected = route[0];
   if (show) document.body.classList.add('detail');
-  const family = families[selected];
+  const family = members[selected];
   $('title').textContent = short(family[selected]) + '家族';
   $('number').textContent = '#' + numbers.get(selected) + '　ID ' + selected;
   const branches = routes.filter(row => row[0] === selected).length;
   $('form').textContent = branches > 1 ? branches + ' 条路线共用' : formLabel(selected, family[selected]);
-  $('faces').replaceChildren(...route.map(mid => {
+  const labels = route.map(mid => {
     const name = family[mid];
     const detail = Number(mid) >= 5000 ? '首领' : formLabel(mid, name);
     return el('span', '', short(name) + (detail ? '（' + detail + '）' : ''));
-  }));
+  });
+  if (route.length > 8) {
+    const more = el('details');
+    const summary = el('summary', '', '查看全部 ' + route.length + ' 个形态');
+    const list = el('div', 'all-forms');
+    list.append(...labels);
+    more.append(summary, list);
+    $('faces').replaceChildren(more);
+  } else {
+    $('faces').replaceChildren(...labels);
+  }
   $('pane').scrollTop = 0;
   list(true);
   draw();
@@ -132,7 +150,7 @@ function draw() {
     return row;
   }));
   $('reset').disabled = !changed.has(selected);
-  $('summary').textContent = Object.keys(families[selected]).length + ' 个形态　' + count(selected) + ' 个昵称';
+  $('summary').textContent = Object.keys(members[selected]).length + ' 个形态　' + count(selected) + ' 个昵称';
   $('count').textContent = edits.reduce((sum, {add, remove}) => sum + add.length + remove.length, 0);
   $('saved').replaceChildren();
   if (conflict) $('saved').textContent = '草稿冲突，查看改动';
@@ -291,7 +309,7 @@ async function start() {
   ]);
   families = groups;
   numbers = new Map(chains.map(({no, ids}) => [String(ids[0]), no]));
-  routes = chains.map(({ids}) => ids.map(String));
+  ({ routes, members } = displayRows(groups, chains));
   portraits = new Map(ids.map((id, i) => [String(id), i]));
   original = Object.fromEntries(packs.map((pack, i) => [pack, data[i]]));
   validate(families, original);
